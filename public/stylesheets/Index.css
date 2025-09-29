@@ -1,0 +1,239 @@
+/* --- Fuentes e Importaciones --- */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+/* --- Colores --- */
+:root {
+    --health-blue: #005f73;  /* Azul más sobrio para el sector salud */
+    --dark-blue: #003f5c;    /* Azul oscuro para seriedad */
+    --light-gray: #f8f9fa;
+    --medium-gray: #e9ecef;
+    --dark-gray: #495057;
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: linear-gradient(135deg, var(--health-blue) 0%, var(--dark-blue) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1.5rem;
+    margin: 0;
+}
+
+/* --- Contenedor y tarjeta de login --- */
+.login-card {
+    background-color: var(--white);
+    padding: 2.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    border-top: 6px solid var(--health-blue);   /* Toque de color profesional */
+    transition: transform 0.3s ease-in-out;
+}
+
+/* --- Contenedor y tarjeta de login --- */
+.login-card-container {
+    width: 100%;
+    max-width: 24rem;
+}
+
+.login-card:hover {
+    transform: translateY(-5px);
+}
+
+.title {
+    font-size: 1.75rem;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    text-align: center;
+    color: var(--dark-blue);
+    position: relative;
+}
+
+.title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 50px;
+    height: 3px;
+    background-color: var(--health-blue);
+    border-radius: 5px;
+}
+
+/* --- Campos de entrada --- */
+.input-group {
+    margin-bottom: 1.5rem;
+}
+
+.input-group label {
+    display: block;
+    color: var(--dark-gray);
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.input-group input {
+    appearance: none;
+    border: 1px solid #ced4da;
+    border-radius: 0.5rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    color: var(--dark-gray);
+    font-size: 1rem;
+    transition: all 0.3s ease-in-out;
+}
+
+.input-group input:focus {
+    outline: none;
+    border-color: var(--health-blue);
+    box-shadow: 0 0 0 4px rgba(0, 119, 182, 0.2);
+}
+
+/* --- Casilla de verificación --- */
+.checkbox-group {
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+}
+
+.checkbox-group input[type="checkbox"] {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--health-blue);
+    border-radius: 4px;
+    cursor: pointer;
+    margin-right: 0.6rem;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.checkbox-group input[type="checkbox"]:checked {
+    background-color: var(--health-blue);
+    border-color: var(--health-blue);
+}
+
+.checkbox-group input[type="checkbox"]:checked::before {
+    content: '✓';
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.checkbox-group label {
+    color: var(--dark-gray);
+    font-size: 0.9rem;
+}
+
+.privacy-link {
+    color: var(--health-blue);
+    font-weight: 500;
+    text-decoration: none;
+    transition: text-decoration 0.2s ease-in-out;
+}
+
+.privacy-link:hover {
+    text-decoration: underline;
+}
+
+/* --- Botón de inicio de sesión --- */
+.submit-button {
+    background-color: var(--health-blue);
+    color: var(--white);
+    font-weight: 600;
+    padding: 0.9rem 1.5rem;
+    border-radius: 0.5rem;
+    width: 100%;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 119, 182, 0.4);
+}
+
+.submit-button:hover {
+    background-color: var(--dark-blue);
+    transform: scale(1.03);
+}
+
+/* --- Modal --- */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: var(--white);
+    padding: 2.5rem;
+    border-radius: 1rem;
+    max-width: 600px;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.close-button {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    font-size: 2.5rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--health-blue);
+    font-weight: 300;
+    transition: color 0.2s ease;
+}
+
+.close-button:hover {
+    color: var(--dark-blue);
+}
+
+.modal-title {
+    font-size: 1.75rem;
+    font-weight: 500;
+    color: var(--dark-blue);
+    margin-bottom: 1.5rem;
+}
+
+.section-title {
+    font-size: 1.25rem;
+    font-weight: 500;
+    margin-top: 1.5rem;
+    color: var(--health-blue);
+}
+
+.modal-text-content {
+    color: var(--dark-gray);
+    line-height: 1.6;
+}
+
+.modal-text-content p {
+    margin-bottom: 1rem;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}

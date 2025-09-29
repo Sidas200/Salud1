@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso al Sistema de Salud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/stylesheets/Index.css">
+</head>
+<body class="flex items-center justify-center min-h-screen p-6 bg-gradient-to-r from-blue-800 to-blue-500">
+
+<!-- Contenedor del formulario de login -->
+<div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-sm">
+  <div class="flex flex-col items-center">
+    <h2 class="text-3xl font-semibold mb-6 text-center text-blue-800">Acceso al Sistema</h2>
+  </div>
+
+  <form>
+    <div class="mb-6">
+      <label for="username" class="block text-gray-700 text-sm font-medium mb-2">Usuario</label>
+      <input type="text" id="username" class="input-style shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight" placeholder="Ingrese su usuario" required>
+    </div>
+    <div class="mb-6">
+      <label for="password" class="block text-gray-700 text-sm font-medium mb-2">Contraseña</label>
+      <input type="password" id="password" class="input-style shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight" placeholder="********" required>
+    </div>
+    <label>Aun no tienes cuenta?</label><button id="register">Registrate</button>
+
+    <!-- Casilla de verificación para el aviso de privacidad -->
+    <div class="mb-6 flex items-start">
+      <input type="checkbox" id="privacy-acceptance" name="privacy-acceptance" class="mt-1 mr-2 focus:ring-blue-800 text-blue-800" required>
+      <label for="privacy-acceptance" class="text-gray-700 text-sm">
+        He leído y acepto el <a href="#" id="privacy-link" class="text-blue-800 hover:underline font-medium">Aviso de Privacidad</a>
+      </label>
+    </div>
+
+    <button type="submit" class="submit-button">
+      Iniciar Sesión
+    </button>
+  </form>
+</div>
+
+<!-- Modal del Aviso de Privacidad -->
+<div id="privacy-modal" class="modal-overlay">
+  <div class="modal-content">
+    <span class="close-button">&times;</span>
+    <h3 class="modal-title">Aviso de Privacidad</h3>
+    <div class="modal-text-content">
+      <p><strong>Responsable del Tratamiento:</strong> [Nombre de la institución]. Dirección: [Dirección de la institución].</p>
+      <p>En cumplimiento de lo dispuesto por la <strong>Ley Federal de Protección de Datos Personales en Posesión de los Particulares</strong>, le informamos que la información médica y personal que usted nos proporcione será tratada de manera estrictamente confidencial.</p>
+      <p><strong>Finalidad del Tratamiento:</strong> La información recopilada será utilizada únicamente para los fines de atención médica, registro de expediente clínico y mejora de nuestros servicios de salud. No compartiremos sus datos con terceros sin su consentimiento expreso, salvo las excepciones previstas por la ley.</p>
+
+      <p><strong>Derechos ARCO:</strong> Usted tiene derecho a acceder, rectificar, cancelar u oponerse al tratamiento de sus datos personales. Para ejercer estos derechos, por favor contacte a [nombre o dirección del responsable de datos].</p>
+
+      <h4 class="section-title">Deslinde de Responsabilidad</h4>
+      <p>Este sistema ha sido diseñado para proteger su información personal y médica con las más altas medidas de seguridad, incluyendo cifrado de datos y autenticación de usuarios. Sin embargo, no nos hacemos responsables por el mal uso que se le pueda dar a su información en caso de que usted comparta sus credenciales de acceso (usuario y contraseña) con otras personas. Es su responsabilidad mantener la confidencialidad de sus datos de acceso.</p>
+    </div>
+  </div>
+</div>
+
+<script src="/javascripts/Index.js"></script>
+<script type="module" src="/javascripts/auth.js"></script>
+
+</body>
+
+</html>
