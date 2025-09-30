@@ -8,25 +8,99 @@
   <link rel="stylesheet" href="/stylesheets/Index.css">
 </head>
 <body class="flex items-center justify-center min-h-screen p-6 bg-gradient-to-r from-blue-800 to-blue-500">
-<div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-sm">
-  <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center">Crear cuenta</h2>
+<div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-2xl">
+  <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center">Registro de Usuario</h2>
 
-  <form id="signup-form">
-    <div class="mb-6">
-      <label for="signup-email" class="block text-gray-700 text-sm font-medium mb-2">Correo</label>
-      <input type="email" id="signup-email" class="input-style border rounded-lg w-full py-3 px-4" placeholder="tu@email.com" required>
+  <form id="signup-form" class="space-y-4">
+    <!-- Información Personal -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="nombre" class="block text-gray-700 text-sm font-medium mb-2">Nombre Completo *</label>
+        <input type="text" id="nombre" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Tu nombre completo" required>
+      </div>
+
+      <div>
+        <label for="edad" class="block text-gray-700 text-sm font-medium mb-2">Edad *</label>
+        <input type="number" id="edad" class="input-style border rounded-lg w-full py-3 px-4" placeholder="25" min="1" max="120" required>
+      </div>
     </div>
 
-    <div class="mb-6">
-      <label for="signup-password" class="block text-gray-700 text-sm font-medium mb-2">Contraseña</label>
-      <input type="password" id="signup-password" class="input-style border rounded-lg w-full py-3 px-4" placeholder="********" required>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div>
+        <label for="sexo" class="block text-gray-700 text-sm font-medium mb-2">Sexo *</label>
+        <select id="sexo" class="input-style border rounded-lg w-full py-3 px-4" required>
+          <option value="">Selecciona una opción</option>
+          <option value="masculino">Masculino</option>
+          <option value="femenino">Femenino</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="telefono" class="block text-gray-700 text-sm font-medium mb-2">Teléfono *</label>
+        <input type="tel" id="telefono" class="input-style border rounded-lg w-full py-3 px-4" placeholder="555-123-4567" required>
+      </div>
+    </div>
+
+    <div>
+      <label for="curp" class="block text-gray-700 text-sm font-medium mb-2">CURP *</label>
+      <input type="text" id="curp" class="input-style border rounded-lg w-full py-3 px-4" placeholder="ABCD123456HDFXXX01" maxlength="18" required>
+    </div>
+
+    <div>
+      <label for="direccion" class="block text-gray-700 text-sm font-medium mb-2">Dirección *</label>
+      <textarea id="direccion" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Calle, número, colonia, ciudad, estado" rows="2" required></textarea>
+    </div>
+
+    <!-- Información de Acceso -->
+    <div class="border-t pt-4">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">Información de Acceso</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="signup-email" class="block text-gray-700 text-sm font-medium mb-2">Correo Electrónico *</label>
+          <input type="email" id="signup-email" class="input-style border rounded-lg w-full py-3 px-4" placeholder="tu@email.com" required>
+        </div>
+
+        <div>
+          <label for="signup-password" class="block text-gray-700 text-sm font-medium mb-2">Contraseña *</label>
+          <input type="password" id="signup-password" class="input-style border rounded-lg w-full py-3 px-4" placeholder="********" required>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contacto de Emergencia -->
+    <div class="border-t pt-4">
+      <h3 class="text-lg font-semibold text-gray-800 mb-4">Contacto de Emergencia</h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label for="contacto-nombre" class="block text-gray-700 text-sm font-medium mb-2">Nombre del Contacto *</label>
+          <input type="text" id="contacto-nombre" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Nombre completo" required>
+        </div>
+
+        <div>
+          <label for="contacto-parentesco" class="block text-gray-700 text-sm font-medium mb-2">Parentesco *</label>
+          <select id="contacto-parentesco" class="input-style border rounded-lg w-full py-3 px-4" required>
+            <option value="">Selecciona parentesco</option>
+            <option value="padre">Padre</option>
+            <option value="madre">Madre</option>
+            <option value="hermano">Hermano(a)</option>
+            <option value="esposo">Esposo(a)</option>
+            <option value="hijo">Hijo(a)</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="contacto-telefono" class="block text-gray-700 text-sm font-medium mb-2">Teléfono del Contacto *</label>
+          <input type="tel" id="contacto-telefono" class="input-style border rounded-lg w-full py-3 px-4" placeholder="555-987-6543" required>
+        </div>
+      </div>
     </div>
 
     <div class="mb-6 flex items-start">
       <input type="checkbox" id="privacy-acceptance" class="mt-1 mr-2" required>
       <label for="privacy-acceptance" class="text-gray-700 text-sm">
-        He leído y acepto el <a href="/#"
-                                class="text-blue-800 hover:underline font-medium">Aviso de Privacidad</a>
+        He leído y acepto el <a href="/#" class="text-blue-800 hover:underline font-medium">Aviso de Privacidad</a>
       </label>
     </div>
 

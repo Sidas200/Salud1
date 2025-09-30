@@ -6,37 +6,112 @@
   <title>Acceso al Sistema de Salud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/stylesheets/Index.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .hospital-bg {
+      background-image: 
+        linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)),
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="hospital" patternUnits="userSpaceOnUse" width="200" height="200"><rect width="200" height="200" fill="%23f0f9ff"/><rect x="0" y="0" width="200" height="20" fill="%23e0f2fe"/><rect x="0" y="20" width="20" height="160" fill="%23e0f2fe"/><rect x="180" y="20" width="20" height="160" fill="%23e0f2fe"/><rect x="0" y="180" width="200" height="20" fill="%23e0f2fe"/><circle cx="100" cy="100" r="30" fill="%23dc2626" stroke="%23ffffff" stroke-width="3"/><path d="M85 100h30M100 85v30" stroke="%23ffffff" stroke-width="4" stroke-linecap="round"/></pattern></defs><rect width="1200" height="800" fill="url(%23hospital)"/><rect x="200" y="100" width="400" height="300" fill="%23ffffff" opacity="0.9" rx="10"/><rect x="220" y="120" width="360" height="40" fill="%23059669" rx="5"/><text x="400" y="145" text-anchor="middle" fill="%23ffffff" font-family="Arial" font-size="16" font-weight="bold">HOSPITAL GENERAL</text><rect x="240" y="180" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="340" y="180" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="440" y="180" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="540" y="180" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="240" y="260" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="340" y="260" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="440" y="260" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="540" y="260" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="600" y="100" width="300" height="300" fill="%23ffffff" opacity="0.9" rx="10"/><rect x="620" y="120" width="260" height="40" fill="%23059669" rx="5"/><text x="750" y="145" text-anchor="middle" fill="%23ffffff" font-family="Arial" font-size="16" font-weight="bold">CENTRO MÉDICO</text><rect x="640" y="180" width="100" height="80" fill="%23f3f4f6" rx="5"/><rect x="760" y="180" width="100" height="80" fill="%23f3f4f6" rx="5"/><rect x="640" y="280" width="100" height="80" fill="%23f3f4f6" rx="5"/><rect x="760" y="280" width="100" height="80" fill="%23f3f4f6" rx="5"/><rect x="100" y="500" width="400" height="200" fill="%23ffffff" opacity="0.9" rx="10"/><rect x="120" y="520" width="360" height="40" fill="%23059669" rx="5"/><text x="300" y="545" text-anchor="middle" fill="%23ffffff" font-family="Arial" font-size="16" font-weight="bold">CLÍNICA ESPECIALIZADA</text><rect x="140" y="580" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="240" y="580" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="340" y="580" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="440" y="580" width="80" height="60" fill="%23f3f4f6" rx="5"/><rect x="600" y="500" width="300" height="200" fill="%23ffffff" opacity="0.9" rx="10"/><rect x="620" y="520" width="260" height="40" fill="%23059669" rx="5"/><text x="750" y="545" text-anchor="middle" fill="%23ffffff" font-family="Arial" font-size="16" font-weight="bold">LABORATORIO</text><rect x="640" y="580" width="100" height="60" fill="%23f3f4f6" rx="5"/><rect x="760" y="580" width="100" height="60" fill="%23f3f4f6" rx="5"/><rect x="1000" y="200" width="150" height="100" fill="%23ffffff" opacity="0.9" rx="10"/><rect x="1020" y="220" width="110" height="30" fill="%23dc2626" rx="5"/><text x="1075" y="240" text-anchor="middle" fill="%23ffffff" font-family="Arial" font-size="12" font-weight="bold">AMBULANCIA</text><rect x="1020" y="260" width="50" height="30" fill="%23f3f4f6" rx="3"/><rect x="1080" y="260" width="50" height="30" fill="%23f3f4f6" rx="3"/><rect x="1020" y="300" width="110" height="20" fill="%23f3f4f6" rx="3"/></svg>');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    }
+    
+    .health-icon {
+      background: linear-gradient(135deg, #059669, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .floating-elements {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    .floating-element {
+      position: absolute;
+      opacity: 0.1;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    .floating-element:nth-child(1) { top: 10%; left: 10%; animation-delay: 0s; }
+    .floating-element:nth-child(2) { top: 20%; right: 10%; animation-delay: 2s; }
+    .floating-element:nth-child(3) { bottom: 20%; left: 20%; animation-delay: 4s; }
+    .floating-element:nth-child(4) { bottom: 10%; right: 20%; animation-delay: 1s; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+  </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-6 bg-gradient-to-r from-blue-800 to-blue-500">
+<body class="flex items-center justify-center min-h-screen p-6 hospital-bg relative">
+  <!-- Elementos flotantes decorativos -->
+  <div class="floating-elements">
+    <div class="floating-element text-6xl text-white">🏥</div>
+    <div class="floating-element text-5xl text-white">⚕️</div>
+    <div class="floating-element text-4xl text-white">🩺</div>
+    <div class="floating-element text-5xl text-white">💊</div>
+  </div>
 
 <!-- Contenedor del formulario de login -->
-<div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-sm">
-  <div class="flex flex-col items-center">
-    <h2 class="text-3xl font-semibold mb-6 text-center text-blue-800">Acceso al Sistema</h2>
+<div class="glass-card p-10 rounded-2xl shadow-2xl w-full max-w-md">
+  <div class="flex flex-col items-center mb-8">
+    <div class="bg-gradient-to-r from-green-500 to-blue-600 p-4 rounded-full mb-4">
+      <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+      </svg>
+    </div>
+    <h2 class="text-3xl font-bold text-center health-icon">Salud1</h2>
+    <p class="text-gray-600 text-center mt-2">Sistema de Gestión Médica</p>
   </div>
 
   <form>
     <div class="mb-6">
-      <label for="username" class="block text-gray-700 text-sm font-medium mb-2">Usuario</label>
-      <input type="text" id="username" class="input-style shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight" placeholder="Ingrese su usuario" required>
+      <label for="username" class="block text-gray-700 text-sm font-semibold mb-2">
+        <i class="fas fa-user mr-2 text-green-600"></i>Usuario
+      </label>
+      <input type="text" id="username" class="w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300" placeholder="Ingrese su usuario" required>
     </div>
+    
     <div class="mb-6">
-      <label for="password" class="block text-gray-700 text-sm font-medium mb-2">Contraseña</label>
-      <input type="password" id="password" class="input-style shadow-sm appearance-none border rounded-lg w-full py-3 px-4 text-gray-700 leading-tight" placeholder="********" required>
+      <label for="password" class="block text-gray-700 text-sm font-semibold mb-2">
+        <i class="fas fa-lock mr-2 text-green-600"></i>Contraseña
+      </label>
+      <input type="password" id="password" class="w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300" placeholder="********" required>
     </div>
-    <label>Aun no tienes cuenta?</label><button id="register">Registrate</button>
 
     <!-- Casilla de verificación para el aviso de privacidad -->
     <div class="mb-6 flex items-start">
-      <input type="checkbox" id="privacy-acceptance" name="privacy-acceptance" class="mt-1 mr-2 focus:ring-blue-800 text-blue-800" required>
+      <input type="checkbox" id="privacy-acceptance" name="privacy-acceptance" class="mt-1 mr-3 focus:ring-green-500 text-green-600 rounded" required>
       <label for="privacy-acceptance" class="text-gray-700 text-sm">
-        He leído y acepto el <a href="#" id="privacy-link" class="text-blue-800 hover:underline font-medium">Aviso de Privacidad</a>
+        He leído y acepto el <a href="#" id="privacy-link" class="text-green-600 hover:underline font-medium">Aviso de Privacidad</a>
       </label>
     </div>
 
-    <button type="submit" class="submit-button">
+    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg">
+      <i class="fas fa-sign-in-alt mr-2"></i>
       Iniciar Sesión
     </button>
+
+    <div class="mt-6 text-center">
+      <p class="text-gray-600 text-sm">¿Aún no tienes cuenta?</p>
+      <button id="register" class="text-green-600 hover:text-green-700 font-semibold text-sm mt-2 hover:underline">
+        <i class="fas fa-user-plus mr-1"></i>
+        Regístrate aquí
+      </button>
+    </div>
   </form>
 </div>
 
