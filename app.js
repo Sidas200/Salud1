@@ -27,17 +27,25 @@ app.use(helmet({
     crossOriginEmbedderPolicy: false
 }));
 
-// Logging de seguridad
-const securityLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'security.log'), { flags: 'a' });
-const accessLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'access.log'), { flags: 'a' });
+// Logging de seguridad (adaptado para Vercel)
+let securityLogStream, accessLogStream;
 
-// Crear directorio de logs si no existe
-if (!fs.existsSync(path.join(__dirname, 'logs'))) {
-    fs.mkdirSync(path.join(__dirname, 'logs'));
+// Solo crear archivos de log en desarrollo
+if (process.env.NODE_ENV !== 'production') {
+    // Crear directorio de logs si no existe
+    if (!fs.existsSync(path.join(__dirname, 'logs'))) {
+        fs.mkdirSync(path.join(__dirname, 'logs'));
+    }
+    
+    securityLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'security.log'), { flags: 'a' });
+    accessLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'access.log'), { flags: 'a' });
+    
+    // Morgan para logging de acceso
+    app.use(morgan('combined', { stream: accessLogStream }));
+} else {
+    // En producción (Vercel), usar console.log
+    app.use(morgan('combined'));
 }
-
-// Morgan para logging de acceso
-app.use(morgan('combined', { stream: accessLogStream }));
 
 // Rate limiting general
 const generalLimiter = rateLimit({
@@ -84,7 +92,7 @@ app.use(express.static(path.join(__dirname, "public")));
 // Configurar rutas
 app.use("/", registerRoutes);
 
-// Función de logging de seguridad
+// Función de logging de seguridad (adaptada para Vercel)
 function logSecurityEvent(event, details, req) {
     const timestamp = new Date().toISOString();
     const ip = req.ip || req.connection.remoteAddress;
@@ -97,8 +105,16 @@ function logSecurityEvent(event, details, req) {
         details
     };
     
-    securityLogStream.write(JSON.stringify(logEntry) + '\n');
-    console.log(`[SECURITY] ${event}: ${JSON.stringify(details)}`);
+    // En producción (Vercel), usar console.log
+    if (process.env.NODE_ENV === 'production') {
+        console.log(`[SECURITY] ${event}:`, JSON.stringify(logEntry));
+    } else {
+        // En desarrollo, escribir a archivo
+        if (securityLogStream) {
+            securityLogStream.write(JSON.stringify(logEntry) + '\n');
+        }
+        console.log(`[SECURITY] ${event}: ${JSON.stringify(details)}`);
+    }
 }
 
 // Intercambia el ID token por una cookie de sesión (HttpOnly, Secure)
