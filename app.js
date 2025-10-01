@@ -1,6 +1,10 @@
 const express = require("express");
 const path = require("path");
 const cookieParser = require("cookie-parser");
+const rateLimit = require("express-rate-limit");
+const helmet = require("helmet");
+const morgan = require("morgan");
+const fs = require("fs");
 require("dotenv").config();
 const { admin } = require("./server/firebaseAdmin");
 
@@ -8,22 +12,109 @@ const { admin } = require("./server/firebaseAdmin");
 const registerRoutes = require("./routes/register");
 
 const app = express();
-app.use(express.json());
+
+// Configuración de seguridad con Helmet
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            styleSrc: ["'self'", "'unsafe-inline'", "https://cdn.tailwindcss.com", "https://cdnjs.cloudflare.com"],
+            scriptSrc: ["'self'", "'unsafe-inline'", "https://www.gstatic.com", "https://cdn.tailwindcss.com"],
+            imgSrc: ["'self'", "data:", "https:"],
+            connectSrc: ["'self'", "https://identitytoolkit.googleapis.com", "https://securetoken.googleapis.com"]
+        }
+    },
+    crossOriginEmbedderPolicy: false
+}));
+
+// Logging de seguridad
+const securityLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'security.log'), { flags: 'a' });
+const accessLogStream = fs.createWriteStream(path.join(__dirname, 'logs', 'access.log'), { flags: 'a' });
+
+// Crear directorio de logs si no existe
+if (!fs.existsSync(path.join(__dirname, 'logs'))) {
+    fs.mkdirSync(path.join(__dirname, 'logs'));
+}
+
+// Morgan para logging de acceso
+app.use(morgan('combined', { stream: accessLogStream }));
+
+// Rate limiting general
+const generalLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    max: 100, // máximo 100 requests por IP en 15 minutos
+    message: {
+        error: "Demasiadas solicitudes desde esta IP, intenta de nuevo en 15 minutos.",
+        retryAfter: "15 minutos"
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Rate limiting para login (más estricto)
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutos
+    max: 5, // máximo 5 intentos de login por IP en 15 minutos
+    message: {
+        error: "Demasiados intentos de login. Intenta de nuevo en 15 minutos.",
+        retryAfter: "15 minutos"
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+    skipSuccessfulRequests: true, // No contar requests exitosos
+});
+
+// Rate limiting para registro
+const signupLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hora
+    max: 3, // máximo 3 registros por IP en 1 hora
+    message: {
+        error: "Demasiados intentos de registro. Intenta de nuevo en 1 hora.",
+        retryAfter: "1 hora"
+    },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+app.use(generalLimiter);
+app.use(express.json({ limit: '10mb' }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, "public")));
 
 // Configurar rutas
 app.use("/", registerRoutes);
 
+// Función de logging de seguridad
+function logSecurityEvent(event, details, req) {
+    const timestamp = new Date().toISOString();
+    const ip = req.ip || req.connection.remoteAddress;
+    const userAgent = req.get('User-Agent') || 'Unknown';
+    const logEntry = {
+        timestamp,
+        event,
+        ip,
+        userAgent,
+        details
+    };
+    
+    securityLogStream.write(JSON.stringify(logEntry) + '\n');
+    console.log(`[SECURITY] ${event}: ${JSON.stringify(details)}`);
+}
+
 // Intercambia el ID token por una cookie de sesión (HttpOnly, Secure)
-app.post("/sessionLogin", async (req, res) => {
+app.post("/sessionLogin", loginLimiter, async (req, res) => {
     try {
         const { idToken, userData } = req.body;
-        if (!idToken) return res.status(400).send("idToken requerido");
+        if (!idToken) {
+            logSecurityEvent('LOGIN_FAILED', { reason: 'Missing idToken' }, req);
+            return res.status(400).send("idToken requerido");
+        }
 
         // Verificar el token y obtener información del usuario
         const decodedToken = await admin.auth().verifyIdToken(idToken);
         const uid = decodedToken.uid;
+        
+        logSecurityEvent('LOGIN_SUCCESS', { uid, email: decodedToken.email }, req);
 
         // Si hay datos adicionales del usuario, guardarlos en Firestore
         if (userData) {
@@ -65,12 +156,17 @@ app.post("/sessionLogin", async (req, res) => {
         return res.sendStatus(200);
     } catch (err) {
         console.error(err);
+        logSecurityEvent('LOGIN_FAILED', { 
+            reason: 'Token verification failed', 
+            error: err.message 
+        }, req);
         return res.status(401).send("No autorizado");
     }
 });
 
 // Limpiar cookie de sesión
 app.post("/sessionLogout", (req, res) => {
+    logSecurityEvent('LOGOUT', { }, req);
     res.clearCookie("__session", { httpOnly: true, sameSite: "lax", path: "/" });
     return res.sendStatus(200);
 });
@@ -81,8 +177,13 @@ async function authGuard(req, res, next) {
     try {
         const decoded = await admin.auth().verifySessionCookie(sessionCookie, true);
         req.user = decoded;
+        logSecurityEvent('AUTH_SUCCESS', { uid: decoded.uid }, req);
         next();
-    } catch {
+    } catch (err) {
+        logSecurityEvent('AUTH_FAILED', { 
+            reason: 'Invalid session cookie',
+            error: err.message 
+        }, req);
         res.status(401).send("No autorizado");
     }
 }
@@ -92,7 +193,64 @@ app.get("/api/privado", authGuard, (req, res) => {
     res.json({ ok: true, uid: req.user.uid, email: req.user.email || null });
 });
 
-// Tu “panel” protegido (puedes servir una vista o HTML estático)
+// Ruta de registro con rate limiting
+app.post("/sessionSignup", signupLimiter, async (req, res) => {
+    try {
+        const { idToken, userData } = req.body;
+        if (!idToken) {
+            logSecurityEvent('SIGNUP_FAILED', { reason: 'Missing idToken' }, req);
+            return res.status(400).send("idToken requerido");
+        }
+
+        // Verificar el token y obtener información del usuario
+        const decodedToken = await admin.auth().verifyIdToken(idToken);
+        const uid = decodedToken.uid;
+        
+        logSecurityEvent('SIGNUP_SUCCESS', { uid, email: decodedToken.email }, req);
+
+        // Si hay datos adicionales del usuario, guardarlos en Firestore
+        if (userData) {
+            try {
+                await admin.firestore().collection('users').doc(uid).set({
+                    ...userData,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                });
+                console.log(`Datos del usuario ${uid} guardados en Firestore`);
+            } catch (firestoreError) {
+                console.error("Error guardando datos en Firestore:", firestoreError);
+                logSecurityEvent('FIRESTORE_ERROR', { 
+                    uid, 
+                    error: firestoreError.message 
+                }, req);
+            }
+        }
+
+        // Duración de la cookie
+        const expiresIn = Number(process.env.SESSION_COOKIE_DAYS || 5) * 24 * 60 * 60 * 1000;
+        const sessionCookie = await admin.auth().createSessionCookie(idToken, { expiresIn });
+
+        const isProd = process.env.NODE_ENV === "production";
+        res.cookie("__session", sessionCookie, {
+            maxAge: expiresIn,
+            httpOnly: true,
+            secure: isProd,
+            sameSite: "lax",
+            path: "/",
+        });
+
+        return res.sendStatus(200);
+    } catch (err) {
+        console.error(err);
+        logSecurityEvent('SIGNUP_FAILED', { 
+            reason: 'Token verification failed', 
+            error: err.message 
+        }, req);
+        return res.status(401).send("No autorizado");
+    }
+});
+
+// Tu "panel" protegido (puedes servir una vista o HTML estático)
 app.get("/panel", authGuard, (req, res) => {
     res.sendFile(path.join(__dirname, "public", "panel.html"));
 });

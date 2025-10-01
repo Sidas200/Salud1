@@ -3,114 +3,295 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Crear cuenta</title>
+  <title>Crear cuenta - Salud1</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/stylesheets/Index.css">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <style>
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+    }
+    
+    .floating-shapes {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 20s infinite linear;
+    }
+    
+    .shape:nth-child(1) { width: 80px; height: 80px; top: 20%; left: 10%; animation-delay: 0s; }
+    .shape:nth-child(2) { width: 120px; height: 120px; top: 60%; right: 10%; animation-delay: 5s; }
+    .shape:nth-child(3) { width: 60px; height: 60px; bottom: 20%; left: 20%; animation-delay: 10s; }
+    .shape:nth-child(4) { width: 100px; height: 100px; top: 30%; right: 30%; animation-delay: 15s; }
+    
+    @keyframes float {
+      0% { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(-100vh) rotate(360deg); }
+    }
+    
+    .input-focus {
+      transition: all 0.3s ease;
+    }
+    
+    .input-focus:focus {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+    }
+    
+    .section-divider {
+      background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+      height: 1px;
+    }
+  </style>
 </head>
-<body class="flex items-center justify-center min-h-screen p-6 bg-gradient-to-r from-blue-800 to-blue-500">
-<div class="bg-white p-10 rounded-xl shadow-lg w-full max-w-2xl">
-  <h2 class="text-2xl font-bold text-blue-800 mb-6 text-center">Registro de Usuario</h2>
-
-  <form id="signup-form" class="space-y-4">
-    <!-- Información Personal -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label for="nombre" class="block text-gray-700 text-sm font-medium mb-2">Nombre Completo *</label>
-        <input type="text" id="nombre" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Tu nombre completo" required>
+<body class="gradient-bg relative">
+  <!-- Elementos flotantes decorativos -->
+  <div class="floating-shapes">
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+    <div class="shape"></div>
+  </div>
+<div class="flex items-center justify-center min-h-screen p-6">
+  <div class="glass-card p-8 rounded-3xl w-full max-w-4xl">
+    <!-- Header con icono -->
+    <div class="text-center mb-8">
+      <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-4">
+        <i class="fas fa-user-plus text-white text-2xl"></i>
       </div>
-
-      <div>
-        <label for="edad" class="block text-gray-700 text-sm font-medium mb-2">Edad *</label>
-        <input type="number" id="edad" class="input-style border rounded-lg w-full py-3 px-4" placeholder="25" min="1" max="120" required>
-      </div>
+      <h1 class="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-2">
+        Crear Cuenta
+      </h1>
+      <p class="text-gray-600">Únete a nuestro sistema de salud digital</p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div>
-        <label for="sexo" class="block text-gray-700 text-sm font-medium mb-2">Sexo *</label>
-        <select id="sexo" class="input-style border rounded-lg w-full py-3 px-4" required>
-          <option value="">Selecciona una opción</option>
-          <option value="masculino">Masculino</option>
-          <option value="femenino">Femenino</option>
-          <option value="otro">Otro</option>
-        </select>
-      </div>
+    <form id="signup-form" class="space-y-6">
+      <!-- Información Personal -->
+      <div class="bg-gradient-to-r from-blue-50 to-purple-50 p-6 rounded-2xl">
+        <div class="flex items-center mb-4">
+          <i class="fas fa-user text-blue-600 mr-3"></i>
+          <h3 class="text-lg font-semibold text-gray-800">Información Personal</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="nombre" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-id-card mr-2 text-blue-500"></i>Nombre Completo *
+            </label>
+            <input type="text" id="nombre" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300" placeholder="Tu nombre completo" required>
+          </div>
 
-      <div>
-        <label for="telefono" class="block text-gray-700 text-sm font-medium mb-2">Teléfono *</label>
-        <input type="tel" id="telefono" class="input-style border rounded-lg w-full py-3 px-4" placeholder="555-123-4567" required>
-      </div>
-    </div>
-
-    <div>
-      <label for="curp" class="block text-gray-700 text-sm font-medium mb-2">CURP *</label>
-      <input type="text" id="curp" class="input-style border rounded-lg w-full py-3 px-4" placeholder="ABCD123456HDFXXX01" maxlength="18" required>
-    </div>
-
-    <div>
-      <label for="direccion" class="block text-gray-700 text-sm font-medium mb-2">Dirección *</label>
-      <textarea id="direccion" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Calle, número, colonia, ciudad, estado" rows="2" required></textarea>
-    </div>
-
-    <!-- Información de Acceso -->
-    <div class="border-t pt-4">
-      <h3 class="text-lg font-semibold text-gray-800 mb-4">Información de Acceso</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label for="signup-email" class="block text-gray-700 text-sm font-medium mb-2">Correo Electrónico *</label>
-          <input type="email" id="signup-email" class="input-style border rounded-lg w-full py-3 px-4" placeholder="tu@email.com" required>
+          <div class="space-y-2">
+            <label for="edad" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-calendar-alt mr-2 text-blue-500"></i>Edad *
+            </label>
+            <input type="number" id="edad" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300" placeholder="25" min="1" max="120" required>
+          </div>
         </div>
 
-        <div>
-          <label for="signup-password" class="block text-gray-700 text-sm font-medium mb-2">Contraseña *</label>
-          <input type="password" id="signup-password" class="input-style border rounded-lg w-full py-3 px-4" placeholder="********" required>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+          <div class="space-y-2">
+            <label for="sexo" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-venus-mars mr-2 text-blue-500"></i>Sexo *
+            </label>
+            <select id="sexo" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300" required>
+              <option value="">Selecciona una opción</option>
+              <option value="masculino">Masculino</option>
+              <option value="femenino">Femenino</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="telefono" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-phone mr-2 text-blue-500"></i>Teléfono *
+            </label>
+            <input type="tel" id="telefono" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300" placeholder="555-123-4567" required>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+          <div class="space-y-2">
+            <label for="curp" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-id-badge mr-2 text-blue-500"></i>CURP *
+            </label>
+            <input type="text" id="curp" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300" placeholder="ABCD123456HDFXXX01" maxlength="18" required>
+          </div>
+
+          <div class="space-y-2">
+            <label for="direccion" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-map-marker-alt mr-2 text-blue-500"></i>Dirección *
+            </label>
+            <textarea id="direccion" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 resize-none" placeholder="Calle, número, colonia, ciudad, estado" rows="2" required></textarea>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Contacto de Emergencia -->
-    <div class="border-t pt-4">
-      <h3 class="text-lg font-semibold text-gray-800 mb-4">Contacto de Emergencia</h3>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
-          <label for="contacto-nombre" class="block text-gray-700 text-sm font-medium mb-2">Nombre del Contacto *</label>
-          <input type="text" id="contacto-nombre" class="input-style border rounded-lg w-full py-3 px-4" placeholder="Nombre completo" required>
+      <!-- Información de Acceso -->
+      <div class="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-2xl">
+        <div class="flex items-center mb-4">
+          <i class="fas fa-lock text-green-600 mr-3"></i>
+          <h3 class="text-lg font-semibold text-gray-800">Información de Acceso</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-2">
+            <label for="signup-email" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-envelope mr-2 text-green-500"></i>Correo Electrónico *
+            </label>
+            <input type="email" id="signup-email" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300" placeholder="tu@email.com" required>
+          </div>
+
+          <div class="space-y-2">
+            <label for="signup-password" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-key mr-2 text-green-500"></i>Contraseña *
+            </label>
+            <input type="password" id="signup-password" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300" placeholder="********" required>
+            <div id="password-strength" class="mt-3 p-4 bg-gray-50 rounded-xl">
+              <div class="flex items-center mb-3">
+                <i class="fas fa-shield-alt text-gray-600 mr-2"></i>
+                <span class="text-sm font-medium text-gray-700">Requisitos de seguridad:</span>
+              </div>
+              <ul id="password-requirements" class="space-y-2">
+                <li id="req-length" class="flex items-center text-sm">
+                  <span class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                  Mínimo 8 caracteres
+                </li>
+                <li id="req-upper" class="flex items-center text-sm">
+                  <span class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                  Al menos una letra mayúscula
+                </li>
+                <li id="req-lower" class="flex items-center text-sm">
+                  <span class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                  Al menos una letra minúscula
+                </li>
+                <li id="req-number" class="flex items-center text-sm">
+                  <span class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                  Al menos un número
+                </li>
+                <li id="req-special" class="flex items-center text-sm">
+                  <span class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                  Al menos un carácter especial
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label for="contacto-parentesco" class="block text-gray-700 text-sm font-medium mb-2">Parentesco *</label>
-          <select id="contacto-parentesco" class="input-style border rounded-lg w-full py-3 px-4" required>
-            <option value="">Selecciona parentesco</option>
-            <option value="padre">Padre</option>
-            <option value="madre">Madre</option>
-            <option value="hermano">Hermano(a)</option>
-            <option value="esposo">Esposo(a)</option>
-            <option value="hijo">Hijo(a)</option>
-            <option value="otro">Otro</option>
-          </select>
-        </div>
-
-        <div>
-          <label for="contacto-telefono" class="block text-gray-700 text-sm font-medium mb-2">Teléfono del Contacto *</label>
-          <input type="tel" id="contacto-telefono" class="input-style border rounded-lg w-full py-3 px-4" placeholder="555-987-6543" required>
+        <div class="mt-4">
+          <div class="space-y-2">
+            <label for="signup-password-confirm" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-check-double mr-2 text-green-500"></i>Confirmar Contraseña *
+            </label>
+            <input type="password" id="signup-password-confirm" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300" placeholder="********" required>
+            <div id="password-match" class="mt-3 p-3 rounded-xl hidden">
+              <div class="flex items-center">
+                <span id="match-icon" class="w-5 h-5 mr-3 text-gray-400 flex items-center justify-center">•</span>
+                <span id="match-text" class="text-sm">Las contraseñas deben coincidir</span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
+
+      <!-- Contacto de Emergencia -->
+      <div class="bg-gradient-to-r from-orange-50 to-red-50 p-6 rounded-2xl">
+        <div class="flex items-center mb-4">
+          <i class="fas fa-phone-alt text-orange-600 mr-3"></i>
+          <h3 class="text-lg font-semibold text-gray-800">Contacto de Emergencia</h3>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="space-y-2">
+            <label for="contacto-nombre" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-user-friends mr-2 text-orange-500"></i>Nombre del Contacto *
+            </label>
+            <input type="text" id="contacto-nombre" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all duration-300" placeholder="Nombre completo" required>
+          </div>
+
+          <div class="space-y-2">
+            <label for="contacto-parentesco" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-heart mr-2 text-orange-500"></i>Parentesco *
+            </label>
+            <select id="contacto-parentesco" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all duration-300" required>
+              <option value="">Selecciona parentesco</option>
+              <option value="padre">Padre</option>
+              <option value="madre">Madre</option>
+              <option value="hermano">Hermano(a)</option>
+              <option value="esposo">Esposo(a)</option>
+              <option value="hijo">Hijo(a)</option>
+              <option value="otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <label for="contacto-telefono" class="block text-sm font-medium text-gray-700">
+              <i class="fas fa-mobile-alt mr-2 text-orange-500"></i>Teléfono del Contacto *
+            </label>
+            <input type="tel" id="contacto-telefono" class="input-focus w-full py-3 px-4 border-2 border-gray-200 rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all duration-300" placeholder="555-987-6543" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Aviso de Privacidad -->
+      <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-6 rounded-2xl">
+        <div class="flex items-start space-x-3">
+          <div class="flex-shrink-0">
+            <input type="checkbox" id="privacy-acceptance" class="w-5 h-5 text-purple-600 border-2 border-gray-300 rounded focus:ring-purple-500 focus:ring-2" required oninvalid="this.setCustomValidity('⚠️ Debes aceptar el Aviso de Privacidad para continuar.')" oninput="this.setCustomValidity('')">
+          </div>
+          <div class="flex-1">
+            <label for="privacy-acceptance" class="text-sm text-gray-700 leading-relaxed">
+              <i class="fas fa-shield-alt text-purple-500 mr-2"></i>
+              He leído y acepto el <a href="#" id="privacy-link" class="text-purple-600 hover:text-purple-800 font-medium underline">Aviso de Privacidad</a> y las políticas de seguridad del sistema.
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón de Registro -->
+      <div class="text-center">
+        <button type="submit" class="btn-primary text-white font-semibold py-4 px-8 rounded-2xl text-lg shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105">
+          <i class="fas fa-user-plus mr-3"></i>
+          Crear Cuenta
+        </button>
+      </div>
+    </form>
+
+    <!-- Enlace de Login -->
+    <div class="text-center mt-8">
+      <p class="text-gray-600 mb-4">¿Ya tienes cuenta?</p>
+      <a href="/index.html" class="inline-flex items-center text-blue-600 hover:text-blue-800 font-medium transition-colors duration-300">
+        <i class="fas fa-sign-in-alt mr-2"></i>
+        Inicia sesión aquí
+      </a>
     </div>
-
-    <div class="mb-6 flex items-start">
-      <input type="checkbox" id="privacy-acceptance" class="mt-1 mr-2" required>
-      <label for="privacy-acceptance" class="text-gray-700 text-sm">
-        He leído y acepto el <a href="/#" class="text-blue-800 hover:underline font-medium">Aviso de Privacidad</a>
-      </label>
-    </div>
-
-    <button type="submit" class="submit-button w-full">Registrarse</button>
-  </form>
-
-  <p class="mt-4 text-sm text-center">
-    ¿Ya tienes cuenta?
-    <a href="/index.html" class="text-blue-800 hover:underline font-medium">Inicia sesión</a>
-  </p>
+  </div>
 </div>
 
 <!-- JS del registro -->

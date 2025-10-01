@@ -8,6 +8,7 @@ import {
 const form = document.getElementById("signup-form");
 const emailInput = document.getElementById("signup-email");
 const passInput = document.getElementById("signup-password");
+const passConfirmInput = document.getElementById("signup-password-confirm");
 const privacyChk = document.getElementById("privacy-acceptance");
 
 // Nuevos campos del formulario
@@ -34,11 +35,60 @@ function validarTelefono(telefono) {
     return regex.test(cleanPhone);
 }
 
+// Validación de contraseña robusta
+function validarContrasena(contrasena) {
+    const minLength = 8;
+    const hasUpperCase = /[A-Z]/.test(contrasena);
+    const hasLowerCase = /[a-z]/.test(contrasena);
+    const hasNumbers = /\d/.test(contrasena);
+    const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(contrasena);
+    
+    const errors = [];
+    
+    if (contrasena.length < minLength) {
+        errors.push(`Mínimo ${minLength} caracteres`);
+    }
+    if (!hasUpperCase) {
+        errors.push('Al menos una letra mayúscula');
+    }
+    if (!hasLowerCase) {
+        errors.push('Al menos una letra minúscula');
+    }
+    if (!hasNumbers) {
+        errors.push('Al menos un número');
+    }
+    if (!hasSpecialChar) {
+        errors.push('Al menos un carácter especial (!@#$%^&*...)');
+    }
+    
+    return {
+        isValid: errors.length === 0,
+        errors: errors
+    };
+}
+
+// Contraseñas comunes que no se permiten
+const contrasenasComunes = [
+    'password', '123456', '123456789', 'qwerty', 'abc123', 'password123',
+    'admin', 'letmein', 'welcome', 'monkey', '1234567890', 'password1',
+    'contraseña', '12345678', 'qwerty123', 'admin123', 'welcome123'
+];
+
+function esContrasenaComun(contrasena) {
+    return contrasenasComunes.includes(contrasena.toLowerCase());
+}
+
+// Validación de coincidencia de contraseñas
+function validarCoincidenciaContrasenas(contrasena, confirmacion) {
+    return contrasena === confirmacion;
+}
+
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     if (!privacyChk.checked) {
-        alert("Debes aceptar el Aviso de Privacidad.");
+        alert("⚠️ Debes aceptar el Aviso de Privacidad para continuar.");
+        privacyChk.focus();
         return;
     }
 
@@ -63,6 +113,27 @@ form.addEventListener("submit", async (e) => {
 
     const email = emailInput.value.trim();
     const password = passInput.value;
+    const passwordConfirm = passConfirmInput.value;
+
+    // Validar contraseña robusta
+    const passwordValidation = validarContrasena(password);
+    if (!passwordValidation.isValid) {
+        alert("La contraseña no cumple con los requisitos de seguridad:\n• " + passwordValidation.errors.join('\n• '));
+        return;
+    }
+
+    // Verificar que no sea una contraseña común
+    if (esContrasenaComun(password)) {
+        alert("⚠️ Por seguridad, no se permiten contraseñas comunes. Por favor, elige una contraseña más segura.");
+        return;
+    }
+
+    // Validar coincidencia de contraseñas
+    if (!validarCoincidenciaContrasenas(password, passwordConfirm)) {
+        alert("⚠️ Las contraseñas no coinciden. Por favor, verifica que ambas contraseñas sean idénticas.");
+        passConfirmInput.focus();
+        return;
+    }
 
     // Recopilar todos los datos del formulario
     const userData = {
@@ -87,7 +158,7 @@ form.addEventListener("submit", async (e) => {
         const idToken = await cred.user.getIdToken(true);
 
         // Intercambiar por cookie de sesión en el backend
-        const resp = await fetch("/sessionLogin", {
+        const resp = await fetch("/sessionSignup", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ 
@@ -127,3 +198,67 @@ curpInput.addEventListener('input', function(e) {
     if (value.length > 18) value = value.substring(0, 18);
     e.target.value = value;
 });
+
+// Indicador visual de fortaleza de contraseña
+passInput.addEventListener('input', function(e) {
+    const password = e.target.value;
+    const validation = validarContrasena(password);
+    
+    // Actualizar indicadores visuales
+    const requirements = {
+        'req-length': password.length >= 8,
+        'req-upper': /[A-Z]/.test(password),
+        'req-lower': /[a-z]/.test(password),
+        'req-number': /\d/.test(password),
+        'req-special': /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+    };
+    
+    Object.keys(requirements).forEach(reqId => {
+        const element = document.getElementById(reqId);
+        const icon = element.querySelector('span');
+        if (requirements[reqId]) {
+            icon.textContent = '✓';
+            icon.className = 'w-4 h-4 mr-2 text-green-500';
+            element.className = 'flex items-center text-green-600';
+        } else {
+            icon.textContent = '•';
+            icon.className = 'w-4 h-4 mr-2 text-gray-400';
+            element.className = 'flex items-center text-gray-500';
+        }
+    });
+
+    // Actualizar indicador de coincidencia si ya hay texto en confirmación
+    if (passConfirmInput.value) {
+        actualizarIndicadorCoincidencia();
+    }
+});
+
+// Indicador visual de coincidencia de contraseñas
+function actualizarIndicadorCoincidencia() {
+    const password = passInput.value;
+    const passwordConfirm = passConfirmInput.value;
+    const matchDiv = document.getElementById('password-match');
+    const matchIcon = document.getElementById('match-icon');
+    const matchText = document.getElementById('match-text');
+    
+    if (passwordConfirm.length > 0) {
+        matchDiv.classList.remove('hidden');
+        
+        if (password === passwordConfirm) {
+            matchIcon.textContent = '✓';
+            matchIcon.className = 'w-4 h-4 mr-2 text-green-500';
+            matchText.textContent = 'Las contraseñas coinciden';
+            matchText.className = 'text-green-600';
+        } else {
+            matchIcon.textContent = '✗';
+            matchIcon.className = 'w-4 h-4 mr-2 text-red-500';
+            matchText.textContent = 'Las contraseñas no coinciden';
+            matchText.className = 'text-red-600';
+        }
+    } else {
+        matchDiv.classList.add('hidden');
+    }
+}
+
+// Event listener para el campo de confirmación
+passConfirmInput.addEventListener('input', actualizarIndicadorCoincidencia);

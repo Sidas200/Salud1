@@ -34,7 +34,8 @@ form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
     if (!privacyChk.checked) {
-        alert("Debes aceptar el Aviso de Privacidad.");
+        alert("⚠️ Debes aceptar el Aviso de Privacidad para continuar.");
+        privacyChk.focus();
         return;
     }
 
@@ -51,7 +52,7 @@ form.addEventListener("submit", async (e) => {
             body: JSON.stringify({ idToken }),
         });
 
-        if (!resp.ok) throw new Error("Fallo al crear sesión");
+        if (!resp.ok) throw new Error("No se pudo crear la sesión");
 
         // Redirige a tu panel protegido
         window.location.href = "/panel";
