@@ -7,9 +7,13 @@ const morgan = require("morgan");
 const fs = require("fs");
 require("dotenv").config();
 const { admin } = require("./server/firebaseAdmin");
+const { encryptObject, decryptObject, encryptEmailForLogs } = require("./server/crypto");
 
 // Importar rutas
 const registerRoutes = require("./routes/register");
+const adminRoutes = require("./routes/admin");
+const doctorRoutes = require("./routes/doctor");
+const patientRoutes = require("./routes/patient");
 
 const app = express();
 
@@ -91,6 +95,9 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Configurar rutas
 app.use("/", registerRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/doctor", doctorRoutes);
+app.use("/api/patient", patientRoutes);
 
 // Función de logging de seguridad (adaptada para Vercel)
 function logSecurityEvent(event, details, req) {
@@ -130,17 +137,22 @@ app.post("/sessionLogin", loginLimiter, async (req, res) => {
         const decodedToken = await admin.auth().verifyIdToken(idToken);
         const uid = decodedToken.uid;
         
-        logSecurityEvent('LOGIN_SUCCESS', { uid, email: decodedToken.email }, req);
+        // Cifrar email en logs para proteger privacidad
+        const encryptedEmail = decodedToken.email ? encryptEmailForLogs(decodedToken.email) : null;
+        logSecurityEvent('LOGIN_SUCCESS', { uid, email: encryptedEmail }, req);
 
         // Si hay datos adicionales del usuario, guardarlos en Firestore
         if (userData) {
             try {
+                // Cifrar datos sensibles antes de guardar en Firestore
+                const encryptedUserData = encryptObject(userData);
+                
                 await admin.firestore().collection('users').doc(uid).set({
-                    ...userData,
+                    ...encryptedUserData,
                     createdAt: admin.firestore.FieldValue.serverTimestamp(),
                     updatedAt: admin.firestore.FieldValue.serverTimestamp()
                 });
-                console.log(`Datos del usuario ${uid} guardados en Firestore`);
+                console.log(`Datos del usuario ${uid} guardados en Firestore (cifrados)`);
             } catch (firestoreError) {
                 console.error("Error guardando datos en Firestore:", firestoreError);
                 
@@ -222,17 +234,22 @@ app.post("/sessionSignup", signupLimiter, async (req, res) => {
         const decodedToken = await admin.auth().verifyIdToken(idToken);
         const uid = decodedToken.uid;
         
-        logSecurityEvent('SIGNUP_SUCCESS', { uid, email: decodedToken.email }, req);
+        // Cifrar email en logs para proteger privacidad
+        const encryptedEmail = decodedToken.email ? encryptEmailForLogs(decodedToken.email) : null;
+        logSecurityEvent('SIGNUP_SUCCESS', { uid, email: encryptedEmail }, req);
 
         // Si hay datos adicionales del usuario, guardarlos en Firestore
         if (userData) {
             try {
+                // Cifrar datos sensibles antes de guardar en Firestore
+                const encryptedUserData = encryptObject(userData);
+                
                 await admin.firestore().collection('users').doc(uid).set({
-                    ...userData,
+                    ...encryptedUserData,
                     createdAt: admin.firestore.FieldValue.serverTimestamp(),
                     updatedAt: admin.firestore.FieldValue.serverTimestamp()
                 });
-                console.log(`Datos del usuario ${uid} guardados en Firestore`);
+                console.log(`Datos del usuario ${uid} guardados en Firestore (cifrados)`);
             } catch (firestoreError) {
                 console.error("Error guardando datos en Firestore:", firestoreError);
                 logSecurityEvent('FIRESTORE_ERROR', { 
@@ -272,4 +289,4 @@ app.get("/panel", authGuard, (req, res) => {
 });
 
 // Servidor
-module.exports = app;
+module.exports = { app, authGuard };
