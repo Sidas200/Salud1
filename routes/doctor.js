@@ -1,12 +1,12 @@
 const express = require('express');
 const { requireRole, requirePermission, ROLES } = require('../middleware/roleAuth');
 const { admin } = require('../server/firebaseAdmin');
-const { encryptObject, decryptObject } = require('../server/crypto');
+const { encryptObject, decryptObject } = require('../server/cryptoRSA');
 
 const router = express.Router();
 
 // Middleware de autenticación (requerido para todas las rutas)
-const { authGuard } = require('../app');
+const { authGuard } = require('../middleware/authGuard');
 
 // Panel del doctor
 router.get('/dashboard', authGuard, requireRole(ROLES.DOCTOR), (req, res) => {

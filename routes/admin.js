@@ -1,12 +1,12 @@
 const express = require('express');
 const { requireRole, requirePermission, ROLES } = require('../middleware/roleAuth');
 const { admin } = require('../server/firebaseAdmin');
-const { decryptObject, encryptEmailForLogs } = require('../server/crypto');
+const { decryptObject, encryptEmailForLogs } = require('../server/cryptoRSA');
 
 const router = express.Router();
 
 // Middleware de autenticación (requerido para todas las rutas)
-const { authGuard } = require('../app');
+const { authGuard } = require('../middleware/authGuard');
 
 // Ruta solo para administradores
 router.get('/dashboard', authGuard, requireRole(ROLES.ADMIN), (req, res) => {

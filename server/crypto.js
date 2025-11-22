@@ -41,17 +41,41 @@ function getEncryptionKey() {
     
     if (!key) {
         console.warn('⚠️  ENCRYPTION_KEY no está configurada. Usando clave por defecto (NO USAR EN PRODUCCIÓN)');
-        // Clave por defecto para desarrollo (32 bytes)
-        return 'default-dev-key-32-bytes-long!!'; // NO USAR EN PRODUCCIÓN
+        // Clave por defecto para desarrollo (32 bytes exactos)
+        // Usar un hash de una clave por defecto para garantizar 32 bytes
+        const defaultKey = 'default-dev-key-32-bytes-long!!';
+        const keyBuffer = crypto.createHash('sha256').update(defaultKey).digest();
+        // Asegurar que siempre sea exactamente 32 bytes
+        if (keyBuffer.length !== KEY_LENGTH) {
+            throw new Error(`Error generando clave por defecto: longitud esperada ${KEY_LENGTH}, obtenida ${keyBuffer.length}`);
+        }
+        return keyBuffer;
     }
     
-    // Si la clave viene como string, derivarla usando PBKDF2
-    const keyBuffer = Buffer.from(key, 'utf8');
+    // Si la clave viene como string, convertir a Buffer
+    let keyBuffer;
     
-    // Si la clave tiene menos de 32 bytes, derivarla
+    // Si la clave está en base64, decodificarla
+    if (key.match(/^[A-Za-z0-9+/=]+$/)) {
+        try {
+            keyBuffer = Buffer.from(key, 'base64');
+        } catch (e) {
+            // Si no es base64 válido, tratarlo como string UTF-8
+            keyBuffer = Buffer.from(key, 'utf8');
+        }
+    } else {
+        keyBuffer = Buffer.from(key, 'utf8');
+    }
+    
+    // Si la clave tiene menos de 32 bytes, derivarla usando PBKDF2
+    // Usar un salt fijo basado en la clave para que sea determinístico
     if (keyBuffer.length < KEY_LENGTH) {
-        const salt = crypto.randomBytes(SALT_LENGTH);
-        return crypto.pbkdf2Sync(key, salt, ITERATIONS, KEY_LENGTH, 'sha256');
+        const salt = crypto.createHash('sha256').update(key).digest().slice(0, 16);
+        const derivedKey = crypto.pbkdf2Sync(key, salt, ITERATIONS, KEY_LENGTH, 'sha256');
+        if (derivedKey.length !== KEY_LENGTH) {
+            throw new Error(`Error derivando clave: longitud esperada ${KEY_LENGTH}, obtenida ${derivedKey.length}`);
+        }
+        return derivedKey;
     }
     
     // Si tiene exactamente 32 bytes, usarla directamente
@@ -59,8 +83,12 @@ function getEncryptionKey() {
         return keyBuffer;
     }
     
-    // Si es más larga, tomar los primeros 32 bytes
-    return keyBuffer.slice(0, KEY_LENGTH);
+    // Si es más larga, usar hash para garantizar 32 bytes
+    const hashedKey = crypto.createHash('sha256').update(keyBuffer).digest();
+    if (hashedKey.length !== KEY_LENGTH) {
+        throw new Error(`Error hasheando clave: longitud esperada ${KEY_LENGTH}, obtenida ${hashedKey.length}`);
+    }
+    return hashedKey;
 }
 
 /**
@@ -76,6 +104,15 @@ function encrypt(plaintext) {
     
     try {
         const key = getEncryptionKey();
+        
+        // Validar que la clave sea un Buffer de 32 bytes
+        if (!Buffer.isBuffer(key)) {
+            throw new Error('La clave de cifrado no es un Buffer válido');
+        }
+        if (key.length !== KEY_LENGTH) {
+            throw new Error(`La clave de cifrado tiene longitud incorrecta: esperada ${KEY_LENGTH}, obtenida ${key.length}`);
+        }
+        
         const iv = crypto.randomBytes(IV_LENGTH);
         
         const cipher = crypto.createCipheriv(ALGORITHM, key, iv);
