@@ -7,15 +7,9 @@ const morgan = require("morgan");
 const fs = require("fs");
 require("dotenv").config();
 const { admin } = require("./server/firebaseAdmin");
-// Usar cifrado asimétrico RSA
-const { encryptObject, decryptObject, encryptEmailForLogs } = require("./server/cryptoRSA");
 
 // Importar rutas
 const registerRoutes = require("./routes/register");
-const adminRoutes = require("./routes/admin");
-const doctorRoutes = require("./routes/doctor");
-const patientRoutes = require("./routes/patient");
-const testEncryptionRoutes = require("./routes/test-encryption");
 
 const app = express();
 
@@ -97,10 +91,6 @@ app.use(express.static(path.join(__dirname, "public")));
 
 // Configurar rutas
 app.use("/", registerRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/doctor", doctorRoutes);
-app.use("/api/patient", patientRoutes);
-app.use("/api/test-encryption", testEncryptionRoutes);
 
 // Función de logging de seguridad (adaptada para Vercel)
 function logSecurityEvent(event, details, req) {
@@ -140,32 +130,24 @@ app.post("/sessionLogin", loginLimiter, async (req, res) => {
         const decodedToken = await admin.auth().verifyIdToken(idToken);
         const uid = decodedToken.uid;
         
-        // Cifrar email en logs para proteger privacidad
-        const encryptedEmail = decodedToken.email ? encryptEmailForLogs(decodedToken.email) : null;
-        logSecurityEvent('LOGIN_SUCCESS', { uid, email: encryptedEmail }, req);
+        logSecurityEvent('LOGIN_SUCCESS', { uid, email: decodedToken.email }, req);
 
-        // Si hay datos adicionales del usuario, actualizarlos en Firestore
+        // Si hay datos adicionales del usuario, guardarlos en Firestore
         if (userData) {
             try {
-                // Preparar datos para actualizar
-                const updateData = {
+                await admin.firestore().collection('users').doc(uid).set({
                     ...userData,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
                     updatedAt: admin.firestore.FieldValue.serverTimestamp()
-                };
-                
-                // Cifrar datos sensibles antes de guardar en Firestore
-                const encryptedUserData = encryptObject(updateData);
-                
-                // Usar merge para no sobrescribir datos existentes
-                await admin.firestore().collection('users').doc(uid).set(encryptedUserData, { merge: true });
-                console.log(`✅ Datos del usuario ${uid} actualizados en Firestore (cifrados)`);
+                });
+                console.log(`Datos del usuario ${uid} guardados en Firestore`);
             } catch (firestoreError) {
-                console.error("❌ Error actualizando datos en Firestore:", firestoreError);
+                console.error("Error guardando datos en Firestore:", firestoreError);
                 
                 // Si es error de API no habilitada, mostrar mensaje específico
-                if (firestoreError.code === 7 || firestoreError.code === 'PERMISSION_DENIED') {
-                    console.warn("⚠️  Firestore API no está habilitada o no tienes permisos.");
-                    console.warn("💡 Para habilitar Firestore, visita: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview");
+                if (firestoreError.code === 7 && firestoreError.details?.includes('SERVICE_DISABLED')) {
+                    console.warn("⚠️  Firestore API no está habilitada. Los datos del usuario no se guardaron.");
+                    console.warn("💡 Para habilitar Firestore, visita: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project=salud-eebfe");
                 } else {
                     console.error("Error inesperado en Firestore:", firestoreError.message);
                 }
@@ -205,8 +187,22 @@ app.post("/sessionLogout", (req, res) => {
     return res.sendStatus(200);
 });
 
-// Middleware de protección (importado desde middleware/authGuard.js)
-const { authGuard } = require('./middleware/authGuard');
+// Middleware de protección
+async function authGuard(req, res, next) {
+    const sessionCookie = req.cookies.__session || "";
+    try {
+        const decoded = await admin.auth().verifySessionCookie(sessionCookie, true);
+        req.user = decoded;
+        logSecurityEvent('AUTH_SUCCESS', { uid: decoded.uid }, req);
+        next();
+    } catch (err) {
+        logSecurityEvent('AUTH_FAILED', { 
+            reason: 'Invalid session cookie',
+            error: err.message 
+        }, req);
+        res.status(401).send("No autorizado");
+    }
+}
 
 // Ruta protegida de ejemplo
 app.get("/api/privado", authGuard, (req, res) => {
@@ -226,75 +222,24 @@ app.post("/sessionSignup", signupLimiter, async (req, res) => {
         const decodedToken = await admin.auth().verifyIdToken(idToken);
         const uid = decodedToken.uid;
         
-        // Logging para diagnóstico
-        console.log(`[Signup] Usuario ${uid} registrándose`);
-        console.log(`[Signup] userData recibido:`, userData ? 'Sí' : 'No');
-        if (userData) {
-            console.log(`[Signup] Campos en userData:`, Object.keys(userData).join(', '));
-        }
-        
-        // Cifrar email en logs para proteger privacidad
-        const encryptedEmail = decodedToken.email ? encryptEmailForLogs(decodedToken.email) : null;
-        logSecurityEvent('SIGNUP_SUCCESS', { uid, email: encryptedEmail }, req);
+        logSecurityEvent('SIGNUP_SUCCESS', { uid, email: decodedToken.email }, req);
 
-        // Guardar datos del usuario en Firestore (siempre, incluso si no hay userData)
-        try {
-            // Preparar datos básicos del usuario
-            const userDataToSave = userData || {};
-            
-            // Asegurar que siempre tengamos al menos el email y UID
-            const baseUserData = {
-                uid: uid,
-                email: decodedToken.email || userDataToSave.email || null,
-                role: userDataToSave.role || 'patient',
-                isActive: userDataToSave.isActive !== undefined ? userDataToSave.isActive : true,
-                createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                updatedAt: admin.firestore.FieldValue.serverTimestamp()
-            };
-            
-            // Combinar con los datos adicionales del usuario
-            const allUserData = {
-                ...baseUserData,
-                ...userDataToSave
-            };
-            
-            // Cifrar datos sensibles antes de guardar en Firestore
-            const encryptedUserData = encryptObject(allUserData);
-            
-            console.log(`[Firestore] Intentando guardar datos del usuario ${uid}...`);
-            console.log(`[Firestore] Datos a guardar:`, Object.keys(allUserData).join(', '));
-            
-            await admin.firestore().collection('users').doc(uid).set(encryptedUserData);
-            
-            console.log(`✅ Datos del usuario ${uid} guardados exitosamente en Firestore (cifrados)`);
-            logSecurityEvent('FIRESTORE_SUCCESS', { 
-                uid, 
-                campos: Object.keys(allUserData).length 
-            }, req);
-        } catch (firestoreError) {
-            console.error("❌ Error guardando datos en Firestore:", firestoreError);
-            console.error("Error completo:", JSON.stringify(firestoreError, null, 2));
-            
-            // Si es error de API no habilitada, mostrar mensaje específico
-            if (firestoreError.code === 7 || firestoreError.code === 'PERMISSION_DENIED') {
-                console.error("⚠️  Firestore API no está habilitada o no tienes permisos.");
-                console.error("💡 Para habilitar Firestore, visita: https://console.developers.google.com/apis/api/firestore.googleapis.com/overview");
-                console.error("💡 Verifica que tu service account tenga permisos de escritura en Firestore");
-            } else if (firestoreError.code === 8 || firestoreError.code === 'RESOURCE_EXHAUSTED') {
-                console.error("⚠️  Límite de cuota de Firestore excedido.");
-            } else if (firestoreError.code === 16 || firestoreError.code === 'UNAUTHENTICATED') {
-                console.error("⚠️  Error de autenticación con Firestore. Verifica tus credenciales.");
+        // Si hay datos adicionales del usuario, guardarlos en Firestore
+        if (userData) {
+            try {
+                await admin.firestore().collection('users').doc(uid).set({
+                    ...userData,
+                    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+                    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+                });
+                console.log(`Datos del usuario ${uid} guardados en Firestore`);
+            } catch (firestoreError) {
+                console.error("Error guardando datos en Firestore:", firestoreError);
+                logSecurityEvent('FIRESTORE_ERROR', { 
+                    uid, 
+                    error: firestoreError.message 
+                }, req);
             }
-            
-            logSecurityEvent('FIRESTORE_ERROR', { 
-                uid, 
-                error: firestoreError.message,
-                code: firestoreError.code,
-                details: firestoreError.details
-            }, req);
-            
-            // No fallar el registro si hay error en Firestore, pero loguear el error
-            console.warn("⚠️  El registro continuó a pesar del error en Firestore. El usuario fue creado pero los datos no se guardaron.");
         }
 
         // Duración de la cookie
@@ -327,4 +272,4 @@ app.get("/panel", authGuard, (req, res) => {
 });
 
 // Servidor
-module.exports = { app, authGuard };
+module.exports = app;
