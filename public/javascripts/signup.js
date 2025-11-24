@@ -35,16 +35,11 @@ function validarTelefono(telefono) {
     return regex.test(cleanPhone);
 }
 
-// Validación de correo electrónico
-function validarEmail(email) {
-    const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return regex.test(email);
-}
-
-// Validación de contraseña robusta (mínimo 10 caracteres)
+// Validación de contraseña robusta
 function validarContrasena(contrasena) {
-    const minLength = 10; // Cambiado a 10 caracteres mínimo
-    const hasLetters = /[a-zA-Z]/.test(contrasena);
+    const minLength = 8;
+    const hasUpperCase = /[A-Z]/.test(contrasena);
+    const hasLowerCase = /[a-z]/.test(contrasena);
     const hasNumbers = /\d/.test(contrasena);
     const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(contrasena);
     
@@ -53,8 +48,11 @@ function validarContrasena(contrasena) {
     if (contrasena.length < minLength) {
         errors.push(`Mínimo ${minLength} caracteres`);
     }
-    if (!hasLetters) {
-        errors.push('Al menos una letra (mayúscula o minúscula)');
+    if (!hasUpperCase) {
+        errors.push('Al menos una letra mayúscula');
+    }
+    if (!hasLowerCase) {
+        errors.push('Al menos una letra minúscula');
     }
     if (!hasNumbers) {
         errors.push('Al menos un número');
@@ -94,55 +92,26 @@ form.addEventListener("submit", async (e) => {
         return;
     }
 
-    // Validaciones de campos obligatorios (nombre, correo, celular)
-    const nombre = nombreInput.value.trim();
-    if (!nombre || nombre === '') {
-        alert("⚠️ El nombre es obligatorio y no puede estar vacío.");
-        nombreInput.focus();
-        return;
-    }
-
-    const email = emailInput.value.trim();
-    if (!email || email === '') {
-        alert("⚠️ El correo electrónico es obligatorio y no puede estar vacío.");
-        emailInput.focus();
-        return;
-    }
-
-    // Validar formato de correo electrónico
-    if (!validarEmail(email)) {
-        alert("⚠️ El correo electrónico no tiene un formato válido.");
-        emailInput.focus();
-        return;
-    }
-
-    const telefono = telefonoInput.value.trim();
-    if (!telefono || telefono === '') {
-        alert("⚠️ El número de celular es obligatorio y no puede estar vacío.");
-        telefonoInput.focus();
-        return;
-    }
-
-    // Validar teléfono (10 dígitos)
-    if (!validarTelefono(telefono)) {
-        alert("⚠️ El teléfono debe tener exactamente 10 dígitos.");
-        telefonoInput.focus();
-        return;
-    }
-
     // Validaciones adicionales
     const curp = curpInput.value.trim().toUpperCase();
-    if (curp && !validarCURP(curp)) {
+    if (!validarCURP(curp)) {
         alert("El CURP no tiene un formato válido.");
         return;
     }
 
+    const telefono = telefonoInput.value.trim();
+    if (!validarTelefono(telefono)) {
+        alert("El teléfono debe tener 10 dígitos.");
+        return;
+    }
+
     const contactoTelefono = contactoTelefonoInput.value.trim();
-    if (contactoTelefono && !validarTelefono(contactoTelefono)) {
+    if (!validarTelefono(contactoTelefono)) {
         alert("El teléfono del contacto de emergencia debe tener 10 dígitos.");
         return;
     }
 
+    const email = emailInput.value.trim();
     const password = passInput.value;
     const passwordConfirm = passConfirmInput.value;
 
@@ -168,17 +137,17 @@ form.addEventListener("submit", async (e) => {
 
     // Recopilar todos los datos del formulario
     const userData = {
-        nombre: nombre,
+        nombre: nombreInput.value.trim(),
         edad: parseInt(edadInput.value),
         sexo: sexoInput.value,
         telefono: telefono,
-        curp: curp || null,
-        direccion: direccionInput.value.trim() || null,
+        curp: curp,
+        direccion: direccionInput.value.trim(),
         email: email,
         contactoEmergencia: {
-            nombre: contactoNombreInput.value.trim() || null,
-            parentesco: contactoParentescoInput.value || null,
-            telefono: contactoTelefono || null
+            nombre: contactoNombreInput.value.trim(),
+            parentesco: contactoParentescoInput.value,
+            telefono: contactoTelefono
         }
     };
 
